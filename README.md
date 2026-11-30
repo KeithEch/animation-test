@@ -377,7 +377,6 @@ build, desktop with throttling), or **localhost** (not a measurement).
 | parallax/vanilla.html | 0 | 1.6 KB | 1.6 KB | ok |
 | parallax/motion.html | 28.7 KB | 0.9 KB | 29.6 KB | ok |
 | parallax/gsap.html | 45.5 KB | 0.9 KB | 46.4 KB | library over 45 KB target (under 60 KB fail) |
-
 | transitions/t1, t2, t4 (all pages) | 0 | 0 | 0 | ok |
 | transitions/t3 (all pages) | 0 | 0.7 KB | 0.7 KB | ok |
 | transitions/t5 (all pages) | 0 | 1.3 KB | 1.3 KB | ok |
@@ -405,7 +404,7 @@ settings and the status pill were added to settle this. Next: re-review with bot
 
 ### Frame rate, long tasks, CLS
 
-_Waiting for the Netlify deploy. No real-phone measurements yet._
+_Not measured yet. This is phase 5: deployed build on the iPhone 14, plus emulated Chrome._
 
 ## Progress
 
