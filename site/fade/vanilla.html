@@ -19,6 +19,7 @@
     */
     :root { --rise: 16px; --dur: 600ms; }
     html:has(#rise-32:checked) { --rise: 32px; }
+    html:has(#rise-64:checked) { --rise: 64px; }
     html:has(#rise-loud:checked) { --rise: 120px; } /* TEST ONLY: deliberately excessive */
     html:has(#dur-400:checked) { --dur: 400ms; }
     html:has(#dur-900:checked) { --dur: 900ms; }
@@ -62,6 +63,7 @@
           <span class="label">Rise:</span>
           <label><input type="radio" name="rise" id="rise-16" checked><span>16px</span></label>
           <label><input type="radio" name="rise" id="rise-32"><span>32px</span></label>
+          <label><input type="radio" name="rise" id="rise-64"><span>64px</span></label>
           <label><input type="radio" name="rise" id="rise-loud"><span>Loud · 120px (test only)</span></label>
         </form>
         <form class="controls" aria-label="Duration">

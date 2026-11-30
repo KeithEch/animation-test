@@ -464,6 +464,31 @@ and D (Noticeable, Strong, Loud), T2, T3, T5 and the trap test.
 To bring something back, restore its link in `site/index.html` and in the pages listed above. The two
 parallax intensities also need their `--i-*` value and `:target` rule restored in `parallax.css`.
 
+### Visual review, round 3: iPhone (designer, 2026-11-30; impressions, not measurements)
+
+Recheck of everything still shown after round 2, on the deployed build on the iPhone 14.
+
+| Demo | Verdict | Favourite setting |
+|---|---|---|
+| Fade-in B · IntersectionObserver | Noticeable at a 32px rise or larger. | 900ms duration. **Try a 64px rise** (added). |
+| Parallax B · Hand-written rAF | Every intensity is noticeable. | Strong (224px) |
+| Parallax C · Motion | Every intensity is noticeable. | Strong (224px) |
+| Parallax D · GSAP + ScrollTrigger | Every intensity is noticeable. | Noticeable (128px) |
+| T2 · Shared element | Works, but not smoothly. The phone's smaller screen makes it less impressive than on desktop. Going back, with the browser's Back or the on-page link, showed no effect. | — |
+| T3 · Scripted fade | Worked and looked nice with on-page links. The browser's Back showed no effect. | — |
+| T5 · Color bars | Works both ways. Worth keeping and exploring more; needs refinement. | — |
+
+Notes on the transition results:
+- **T3 and T5 on Back:** no effect from the browser's Back is expected. Both are scripted on link click, and
+  Back restores the page as a plain change (see T3 and T5 above).
+- **T2 on Back:** T2 is meant to animate on Back too (the image shrinks back). It didn't on the phone, through
+  the browser's Back or the on-page "← All work" link. On iPhone, swiping back plays the system's own
+  page-slide instead of the site's transition. The on-page link not animating is not explained yet and
+  needs a look.
+- T5's "works both ways" means its on-page links in both directions (Work → project → Work).
+
+**Added after round 3:** a **64px** rise option on fade-in B.
+
 ### Frame rate, long tasks, CLS
 
 _Not measured yet. This is phase 5: deployed build on the iPhone 14, plus emulated Chrome._
