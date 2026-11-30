@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Work · T5 · Colour bars · animation-test</title>
+  <title>Work · T5 · Color bars · animation-test</title>
   <link rel="stylesheet" href="/shared/base.css">
   <link rel="stylesheet" href="/transitions/transitions.css">
   <link rel="stylesheet" href="/transitions/t5.css">
@@ -13,30 +13,28 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap"><strong>Transitions</strong><span>T5 · Colour bars</span>
+    <div class="wrap"><strong>Transitions</strong><span>T5 · Color bars</span>
       <nav><a href="/transitions/t5/work.html">Work</a><a href="/">All demos</a></nav></div>
   </header>
   <main class="wrap">
     <section class="section">
-      <p class="eyebrow">Page transitions · T5 · Colour bars</p>
+      <p class="eyebrow">Page transitions · T5 · Color bars</p>
       <h1>Selected work</h1>
       <p class="lede">Open a project, then use the browser's Back button (or swipe back on a phone). Watch both directions.</p>
       <div class="demo-notes">
         <dl>
-          <dt>Effect</dt><dd>On click, four bars (red, orange, yellow, sky blue) rise from below and grow until they cover the screen (720ms). The new page loads underneath, then the bars sweep up and away (about 800ms).</dd>
-          <dt>Approach</dt><dd>A small script covers the page, then navigates; the reveal on the new page is a CSS animation that starts by itself. Transform only.</dd>
-          <dt>Feel</dt><dd>Bold and branded. Every navigation takes about 1.5 seconds plus loading time, and the next page only starts loading once you click (it's fetched while the bars cover).</dd>
+          <dt>Effect</dt><dd>On click, the page fades to dark (250ms). Four thin bars (red, orange, yellow, sky blue) rise from below the screen as one stack and grow as they go, red the most, until they leave through the top (900ms). Then the new page quickly fades in from dark (200ms).</dd>
+          <dt>Approach</dt><dd>A small script darkens the page and runs the bars, then navigates; the fade-in on the new page is a CSS animation that starts by itself. Transform and opacity only.</dd>
+          <dt>Feel</dt><dd>Bold and branded. Every navigation waits about 1.15 seconds before the next page appears, plus loading time. The next page is fetched while the bars run.</dd>
           <dt>Reduced motion</dt><dd>No bars: plain, instant navigation.</dd>
           <dt>Works in</dt><dd>Every browser, including Firefox.</dd>
           <dt>Back button</dt><dd>A plain, instant change (no bars). The page you return to must be fully visible, never left covered.</dd>
         </dl>
       </div>
       <nav class="tx-options" aria-label="Transition options">
-        <a href="/transitions/t1/work.html">T1 · Crossfade</a>
         <a href="/transitions/t2/work.html">T2 · Shared element</a>
         <a href="/transitions/t3/work.html">T3 · Scripted fade</a>
-        <a href="/transitions/t4/work.html">T4 · Slide-over</a>
-        <a href="/transitions/t5/work.html" aria-current="page">T5 · Colour bars</a>
+        <a href="/transitions/t5/work.html" aria-current="page">T5 · Color bars</a>
       </nav>
     </section>
     <section class="section" aria-label="Projects">
@@ -56,6 +54,6 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap">Page transitions · T5 · Colour bars</div></footer>
+  <footer class="site-footer"><div class="wrap">Page transitions · T5 · Color bars</div></footer>
 </body>
 </html>

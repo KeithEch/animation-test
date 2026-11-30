@@ -1,69 +1,67 @@
 /*
-  T5 · COLOUR BARS. Small script + CSS. Works in every browser.
+  T5 · COLOR BARS. Small script + CSS. Works in every browser.
 
-  Four full-width bars (red, orange, yellow, sky blue, top to bottom), each a quarter of the screen.
-  Leaving:  t5.js adds .t5-leave on link click. The bars rise from below the screen, growing taller
-            as they go, and settle into a solid cover. Then the browser navigates.
-  Arriving: a two-line script in <head> adds .t5-enter before first paint, but only if the previous
-            page set a "just covered" flag in the last few seconds. The new page therefore first
-            paints already covered, matching the old page's last frame: no flash between pages.
-            The bars then sweep upward and off the top, revealing the page.
+  Leaving (old page). t5.js adds .t5-leave on link click and inserts the veil and bars:
+    1. Veil: the whole screen fades to #12141F (250ms).
+    2. Bars: four full-width bars, 8px each, stacked red, orange, medium yellow, sky blue
+       (top to bottom), start just below the screen and rise up it as one unit (ease-in, 900ms).
+       While rising they grow: red +640px, orange +320px, yellow +160px, sky blue +80px.
+    3. Once the bars have left through the top, only the dark veil is showing. The browser navigates.
+  Arriving (new page). A two-line script in <head> adds .t5-enter before first paint, but only if
+    the previous page set a "just covered" flag in the last few seconds. The new page therefore
+    first paints dark, matching the old page's last frame, then quickly fades in (200ms).
 
-  The bars are pseudo-elements (html::before/::after, body::before/::after), so no markup is
-  needed and the arrival cover exists from the very first paint.
-  Animates transform only. The bars only exist while one of the two classes is on <html>; with no
-  script, no class, so no bars. Reduced motion: no bars at all, plain instant navigation.
+  Transform and opacity only. Each bar is drawn at its final height and scaled down (scaleY), with
+  its offset in the stack moving in step. Every bar uses the same duration and easing, so the
+  bars stay touching at every frame: no gaps open between them while they grow.
 
-  Timing lives here AND in t5.js (COVER_MS). Keep them in step if you change it.
+  The arrival veil is a pseudo-element (html::before), so it exists from the very first paint.
+  It only exists while .t5-enter is on <html>; with no script, no class, so nothing covers the page.
+  Reduced motion: no veil, no bars, plain instant navigation.
+
+  Timing lives here AND in t5.js (VEIL_MS, BARS_MS). Keep them in step if you change it.
 */
 :root {
-  --t5-ease: cubic-bezier(0.77, 0, 0.175, 1); /* slow start, fast middle, long soft landing */
-  --t5-dur: 600ms;
-  --t5-step: 40ms;  /* stagger between bars. Total cover = 600 + 3 × 40 = 720ms */
+  --t5-dark: #12141f;
+  --t5-veil: 250ms;
+  --t5-bars: 900ms;
+  --t5-in: 200ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.t5-leave, .t5-enter)::before,
-  :is(.t5-leave, .t5-enter)::after,
-  :is(.t5-leave, .t5-enter) body::before,
-  :is(.t5-leave, .t5-enter) body::after {
-    content: "";
-    position: fixed;
-    left: 0; right: 0;
-    top: calc(var(--n) * 25%);
-    height: calc(25% + 1px); /* 1px overlap: no hairline gaps between bars when covered */
-    z-index: 2147483000;
-    pointer-events: none;
+  /* ---- Leaving ---- */
+  .t5-veil, .t5-bars { position: fixed; z-index: 2147483000; pointer-events: none; }
+  .t5-veil {
+    inset: 0; background: var(--t5-dark);
+    animation: t5-fade-in var(--t5-veil) ease both;
+  }
+  .t5-bars { top: 0; left: 0; right: 0; height: 0; z-index: 2147483001; }
+  .t5-bars i {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: var(--h);              /* final height; scaled down to 8px at the start */
+    transform-origin: 50% 0;
     will-change: transform;
+    animation: t5-rise var(--t5-bars) ease-in var(--t5-veil) both;
   }
-  :is(.t5-leave, .t5-enter)::before      { --n: 0; background: #e5352b; } /* red */
-  :is(.t5-leave, .t5-enter)::after       { --n: 1; background: #f2862a; } /* orange */
-  :is(.t5-leave, .t5-enter) body::before { --n: 2; background: #f6c630; } /* yellow */
-  :is(.t5-leave, .t5-enter) body::after  { --n: 3; background: #57b7ee; } /* sky blue */
+  /* --h: final height (8 + growth). --o0 / --o1: offset from the top of the stack, start / end.
+     Final stack height: 648 + 328 + 168 + 88 = 1232px. */
+  .t5-bars i:nth-child(1) { --h: 648px; --o0: 0px;  --o1: 0px;    --s0: calc(8 / 648); background: #e5352b; } /* red */
+  .t5-bars i:nth-child(2) { --h: 328px; --o0: 8px;  --o1: 648px;  --s0: calc(8 / 328); background: #f2862a; } /* orange */
+  .t5-bars i:nth-child(3) { --h: 168px; --o0: 16px; --o1: 976px;  --s0: calc(8 / 168); background: #f6c630; } /* medium yellow */
+  .t5-bars i:nth-child(4) { --h: 88px;  --o0: 24px; --o1: 1144px; --s0: calc(8 / 88);  background: #57b7ee; } /* sky blue */
 
-  /* Cover: every bar starts just below the screen, a quarter of its height, and rises into its
-     slot while growing to full height. Red travels furthest in the same time, so it moves
-     fastest: that, plus the small delay, gives the staggered speeds. */
-  :is(.t5-leave)::before, :is(.t5-leave)::after,
-  .t5-leave body::before, .t5-leave body::after {
-    transform-origin: 50% 100%;
-    animation: t5-cover var(--t5-dur) var(--t5-ease) calc(var(--n) * var(--t5-step)) both;
-  }
-
-  /* Reveal: bars start covering and leave through the top, shrinking as they go. Red is
-     nearest the top, so it leaves first and slowest; sky blue sweeps the whole screen last. */
-  :is(.t5-enter)::before, :is(.t5-enter)::after,
-  .t5-enter body::before, .t5-enter body::after {
-    transform-origin: 50% 0%;
-    animation: t5-reveal var(--t5-dur) var(--t5-ease) calc(80ms + var(--n) * var(--t5-step)) both;
+  /* ---- Arriving ---- */
+  .t5-enter::before {
+    content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+    background: var(--t5-dark);
+    animation: t5-fade-out var(--t5-in) ease-out both;
   }
 }
 
-@keyframes t5-cover {
-  from { transform: translateY(calc((4 - var(--n)) * 100%)) scaleY(0.25); }
-  to   { transform: none; }
-}
-@keyframes t5-reveal {
-  from { transform: none; }
-  to   { transform: translateY(calc(-1 * (var(--n) + 1) * 100%)) scaleY(0.25); }
+@keyframes t5-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t5-fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* From: the 32px stack sits just below the screen. To: the whole 1232px stack is just above it. */
+@keyframes t5-rise {
+  from { transform: translateY(calc(100vh + var(--o0))) scaleY(var(--s0)); }
+  to   { transform: translateY(calc(-1232px + var(--o1))) scaleY(1); }
 }

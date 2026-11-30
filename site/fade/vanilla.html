@@ -18,7 +18,6 @@
       finishes even if you stop scrolling. It plays once and doesn't reverse.
     */
     :root { --rise: 16px; --dur: 600ms; }
-    html:has(#rise-0:checked)  { --rise: 0px; }
     html:has(#rise-32:checked) { --rise: 32px; }
     html:has(#rise-loud:checked) { --rise: 120px; } /* TEST ONLY: deliberately excessive */
     html:has(#dur-400:checked) { --dur: 400ms; }
@@ -41,7 +40,7 @@
 <body>
   <header class="site-header">
     <div class="wrap"><strong>Fade-in</strong><span>B · IntersectionObserver</span>
-      <nav><a href="/fade/css.html">Compare: A · CSS scroll-driven</a><a href="/">All demos</a></nav></div>
+      <nav><a href="/">All demos</a></nav></div>
   </header>
 
   <main>
@@ -61,7 +60,6 @@
         </div>
         <form class="controls" aria-label="Rise distance">
           <span class="label">Rise:</span>
-          <label><input type="radio" name="rise" id="rise-0"><span>Fade only</span></label>
           <label><input type="radio" name="rise" id="rise-16" checked><span>16px</span></label>
           <label><input type="radio" name="rise" id="rise-32"><span>32px</span></label>
           <label><input type="radio" name="rise" id="rise-loud"><span>Loud · 120px (test only)</span></label>
@@ -115,7 +113,7 @@
       <div class="plate reveal">Plate 8</div>
       <div class="reveal"><h2>Next project</h2><p>The end of the page. The last block must still fade in
         fully when you reach the bottom. If it doesn't, that's a bug.</p>
-        <p><a href="/fade/css.html">Compare with approach A</a> · <a href="/">All demos</a></p></div>
+        <p><a href="/">All demos</a></p></div>
     </div></section>
   </main>
 

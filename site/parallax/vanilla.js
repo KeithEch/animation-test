@@ -22,10 +22,10 @@
 
   let intensity = 0, vh = 0, queued = false, running = false;
 
-  // Values live in parallax.css (--i-whisper etc.); the URL hash picks one.
+  // Values live in parallax.css (--i-noticeable etc.); the URL hash picks one.
   const readIntensity = () => {
     const cs = getComputedStyle(root);
-    intensity = parseFloat(cs.getPropertyValue(`--i-${location.hash.slice(1)}`)) || parseFloat(cs.getPropertyValue('--i-whisper')) || 0;
+    intensity = parseFloat(cs.getPropertyValue(`--i-${location.hash.slice(1)}`)) || parseFloat(cs.getPropertyValue('--i-noticeable')) || 0;
   };
 
   // Read-only pass. Transforms on layers don't affect the scenes' own boxes, so this is stable.

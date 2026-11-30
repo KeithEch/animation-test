@@ -15,16 +15,17 @@
   Mid drifts half that, foreground half that in the other direction.
 */
 
-/* ---- Intensity, chosen with the URL hash: #whisper (default), #quiet, #noticeable ----
+/* ---- Intensity, chosen with the URL hash: #noticeable (default), #strong, #loud ----
    Pure CSS: the hash targets an invisible fixed element, :has() reads it. No JS, and the
-   URL is shareable. The target is position:fixed so following the link never scrolls. */
+   URL is shareable. The target is position:fixed so following the link never scrolls.
+   Hidden after review round 2 (too subtle): Whisper 32px, Quiet 64px. Old #whisper / #quiet
+   links now fall back to the default. */
 :root {
-  --i-whisper: 32px; --i-quiet: 64px; --i-noticeable: 128px;   /* the single source of truth */
+  --i-noticeable: 128px; --i-strong: 224px;   /* the single source of truth */
   --i-loud: 400px;   /* TEST ONLY: deliberately excessive, to tell "too subtle" apart from "not running" */
-  --i: var(--i-whisper);
+  --i: var(--i-noticeable);
 }
-html:has(#quiet:target)      { --i: var(--i-quiet); }
-html:has(#noticeable:target) { --i: var(--i-noticeable); }
+html:has(#strong:target)     { --i: var(--i-strong); }
 html:has(#loud:target)       { --i: var(--i-loud); }
 /* JS versions read --i-<hash> directly: browsers may apply :target a moment after deferred
    scripts run, so reading --i at startup could see the default. */
@@ -32,10 +33,9 @@ html:has(#loud:target)       { --i: var(--i-loud); }
 
 /* ---- Intensity picker + comparison matrix ---- */
 .px-picker a { text-decoration: none; color: inherit; border: 1px solid var(--rule); border-radius: 999px; padding: 0.35rem 0.8rem; }
-.px-picker a[href="#whisper"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-html:has(#quiet:target, #noticeable:target, #loud:target) .px-picker a[href="#whisper"] { background: none; color: inherit; border-color: var(--rule); }
-html:has(#quiet:target) .px-picker a[href="#quiet"],
-html:has(#noticeable:target) .px-picker a[href="#noticeable"],
+.px-picker a[href="#noticeable"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+html:has(#strong:target, #loud:target) .px-picker a[href="#noticeable"] { background: none; color: inherit; border-color: var(--rule); }
+html:has(#strong:target) .px-picker a[href="#strong"],
 html:has(#loud:target) .px-picker a[href="#loud"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
 .px-matrix { margin-top: 1.5rem; max-width: 44rem; }
@@ -53,6 +53,8 @@ html:has(#loud:target) .px-picker a[href="#loud"] { background: var(--ink); colo
 
 /* Background layer fills the scene with headroom for the largest drift (±64px at #noticeable). */
 .px-bg { position: absolute; inset: -72px 0; z-index: -1; pointer-events: none; }
+/* Strong drifts ±112px. Mid and foreground move ±56px. */
+html:has(#strong:target) .px-bg { inset: -120px 0; }
 /* Loud (test only) drifts ±200px, so the background needs more headroom. Mid and foreground
    layers move ±100px and may overlap text or be clipped at scene edges: acceptable for a test. */
 html:has(#loud:target) .px-bg { inset: -210px 0; }

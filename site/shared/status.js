@@ -27,9 +27,9 @@ if (kind) {
   const scriptMoved = () => [...document.querySelectorAll('.px-layer')].some((l) => l.style.transform);
 
   const intensity = () => {
-    const h = location.hash.slice(1) || 'whisper';
+    const h = location.hash.slice(1);
     const v = getComputedStyle(html).getPropertyValue(`--i-${h}`).trim();
-    return v ? `${h[0].toUpperCase()}${h.slice(1)} ${v}` : 'Whisper';
+    return v ? `${h[0].toUpperCase()}${h.slice(1)} ${v}` : `Noticeable ${getComputedStyle(html).getPropertyValue('--i-noticeable').trim()}`;
   };
   const rise = () => {
     const r = document.querySelector('input[name="rise"]:checked');

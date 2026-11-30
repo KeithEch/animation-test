@@ -17,9 +17,9 @@ reduce.addEventListener('change', () => location.reload());
 addEventListener('hashchange', () => location.reload());
 
 if (!reduce.matches) {
-  // Values live in parallax.css (--i-whisper etc.); the URL hash picks one.
+  // Values live in parallax.css (--i-noticeable etc.); the URL hash picks one.
   const cs = getComputedStyle(document.documentElement);
-  const intensity = parseFloat(cs.getPropertyValue(`--i-${location.hash.slice(1)}`)) || parseFloat(cs.getPropertyValue('--i-whisper')) || 0;
+  const intensity = parseFloat(cs.getPropertyValue(`--i-${location.hash.slice(1)}`)) || parseFloat(cs.getPropertyValue('--i-noticeable')) || 0;
   for (const scene of document.querySelectorAll('.px-scene')) {
     for (const layer of scene.querySelectorAll('.px-layer')) {
       const a = (intensity * (parseFloat(layer.style.getPropertyValue('--f')) || 0)) / 2;

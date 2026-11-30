@@ -7,7 +7,9 @@ This repository is reference material. This README explains what each one is, wh
 measured.
 
 - **Live site:** https://animation75.netlify.app/ (auto-deploys from `main`)
-- **Status:** phase 4 (all demos built; not yet measured on a phone). Demos are added phase by phase. See [Progress](#progress).
+- **Status:** phase 4 (all demos built; not yet measured on a phone). After two review rounds, the options that
+  failed or were too subtle are hidden; see [Hidden after review round 2](#hidden-after-review-round-2-2026-11-29).
+  Next: iOS recheck. See [Progress](#progress).
 
 ---
 
@@ -140,17 +142,17 @@ Measure with the browser in the foreground. Background or hidden tabs are thrott
 | Demo | Effect | Approach | Page |
 |---|---|---|---|
 | Baseline | none (control) | — | `site/baseline.html` |
-| Fade A | fade-in on enter | CSS scroll-driven (`view()`) | `site/fade/css.html` |
+| Fade A (hidden) | fade-in on enter | CSS scroll-driven (`view()`) | `site/fade/css.html` |
 | Fade B | fade-in on enter | IntersectionObserver + CSS transition | `site/fade/vanilla.html`, `vanilla.js` |
-| Parallax A | subtle parallax | CSS scroll-driven (named `view-timeline`) | `site/parallax/css.html` |
+| Parallax A (hidden) | subtle parallax | CSS scroll-driven (named `view-timeline`) | `site/parallax/css.html` |
 | Parallax B | subtle parallax | IntersectionObserver + hand-written rAF step | `site/parallax/vanilla.html`, `vanilla.js` |
 | Parallax C | subtle parallax | Motion `animate()` + `scroll()` | `site/parallax/motion.html`, `motion.js` |
 | Parallax D | subtle parallax | GSAP + ScrollTrigger (`scrub: true`) | `site/parallax/gsap.html`, `gsap.js` |
-| Transition T1 | crossfade | cross-document View Transitions, CSS only | `site/transitions/t1/`, `t1.css` |
+| Transition T1 (hidden) | crossfade | cross-document View Transitions, CSS only | `site/transitions/t1/`, `t1.css` |
 | Transition T2 | shared element (header holds, image morphs) | cross-document View Transitions, CSS only | `site/transitions/t2/`, `t2.css` |
 | Transition T3 | fade out → fade in | small script + CSS | `site/transitions/t3/`, `t3.css`, `t3.js` |
-| Transition T4 | slide-over | cross-document View Transitions, CSS only | `site/transitions/t4/`, `t4.css` |
-| Transition T5 | colour bars: cover, load, reveal | small script + CSS | `site/transitions/t5/`, `t5.css`, `t5.js` |
+| Transition T4 (hidden) | slide-over | cross-document View Transitions, CSS only | `site/transitions/t4/`, `t4.css` |
+| Transition T5 | color bars: fade to dark, bars rise and grow, fade in | small script + CSS | `site/transitions/t5/`, `t5.css`, `t5.js` |
 | Trap test | T3 + fade-in B + Back/Forward | self-checking pages | `site/transitions/trap/` |
 
 _More rows are added as each phase lands._
@@ -222,10 +224,13 @@ so readability never depends on the effect.
 
 | Name | `--i` | URL |
 |---|---|---|
-| Whisper (default) | 32px | `#whisper` or no hash |
-| Quiet | 64px | `#quiet` |
-| Noticeable | 128px | `#noticeable` |
+| Noticeable (default) | 128px | `#noticeable` or no hash |
+| Strong (added round 2) | 224px | `#strong` |
 | Loud (**test only**) | 400px | `#loud` |
+
+Whisper (32px, `#whisper`) and Quiet (64px, `#quiet`) were hidden after review round 2 as too subtle.
+Old links with those hashes now open at Noticeable. Strong gets extra background headroom (`inset: -120px 0`);
+its mid and foreground layers move ±56px.
 
 **Loud is a diagnostic, not a candidate.** It's deliberately excessive, so a tester can tell "too subtle
 to notice" apart from "not running". At this size the background gets extra headroom (`inset: -210px 0`).
@@ -310,29 +315,38 @@ Notes:
 - **T4's direction doesn't reverse on Back.** Reversing needs a few lines of script (a `pagereveal`
   handler setting a view-transition type). Left out to keep it CSS-only.
 
-**T5 · Colour bars** (added 2026-11-15 at the designer's request; `t5.css`, `t5.js`, inline `<head>` script)
-- **What you see:** on click, four full-width bars (red, orange, yellow, sky blue, top to bottom) rise from
-  below the screen, growing from a quarter to full height. Each starts 40ms after the one above, and red has
-  the furthest to go in the same time, so their speeds differ. They form a solid cover (720ms). The browser
-  then navigates. The new page first paints already covered, and the bars sweep up and off the top, shrinking
-  as they go (80ms hold + 720ms). Easing is `cubic-bezier(0.77, 0, 0.175, 1)` both ways.
+**T5 · Color bars** (added 2026-11-15 at the designer's request, revised 2026-11-29; `t5.css`, `t5.js`, inline `<head>` script)
+- **What you see** (revision 2, designer's spec):
+  1. On click, the whole screen fades to `#12141F` (250ms).
+  2. Four full-width bars, 8px high each, stacked red, orange, medium yellow, sky blue (top to bottom), start
+     just below the screen. They rise up the screen as one stack, with `ease-in` easing (900ms). As they rise they
+     grow: red +640px (to 648), orange +320px (to 328), yellow +160px (to 168), sky blue +80px (to 88).
+  3. Once the whole stack has left through the top, the browser navigates. The new page first paints dark
+     and quickly fades in (200ms, ease-out).
+- **Revision 1** (2026-11-15, replaced): four quarter-screen bars rose with a 40ms stagger to form a solid cover,
+  then swept off the new page. Spelled "Colour bars" then.
 - **How it stays seamless:** just before navigating, the old page sets a timestamp in `sessionStorage`. A
   two-line inline script in the new page's `<head>` sees it (if under 10s old), clears it, and adds
-  `.t5-enter` before first paint. The browser keeps showing the covered old page until the new one paints,
-  so the cover never breaks.
-- **Bars are pseudo-elements** (`html::before/::after`, `body::before/::after`): no markup, and they exist from
-  the first paint. Transform only (`translateY` + `scaleY`). They exist only while `.t5-leave` or `.t5-enter`
-  is on `<html>`. No script means no class, so no bars.
-- **Traps handled:** `pageshow` removes the cover when Back restores the page from memory. A 4s safety net
-  uncovers the page if navigation never happens. The arrival class is removed after 1.5s, but the bars are
-  already parked offscreen by `animation-fill-mode: both`.
-- **Cost:** every navigation waits 720ms before the next page even starts loading (the next page is
-  prefetched at click to claw some of that back, in Chrome). About 1.5s of motion per click in total.
-  Back/Forward are plain instant changes, as in T3. 1.3 KB gzip of JavaScript, comments included.
-- **Reduced motion:** no bars, instant navigation. **Firefox:** works (no View Transitions needed).
-- Checked in localhost Chrome (2026-11-15), behaviour only: cover sequence, reveal sequence, Back-restore
-  simulation (cover cleared), no bars at rest. Not yet seen on a phone.
-- Timing lives in both `t5.css` and `t5.js` (`COVER_MS`). Keep them in step.
+  `.t5-enter` before first paint. The browser keeps showing the dark old page until the new one paints,
+  and the new one's first paint is the same dark, so there's no flash.
+- **How the bars grow without animating height:** each bar is drawn at its final height and starts scaled down
+  to 8px (`scaleY`). Its offset in the stack moves in step. All four use the same duration and easing, so
+  size and offset change in proportion and the bars touch at every frame. Checked: no gaps at any sample point.
+  Transform and opacity only.
+- **Elements:** the leaving veil and bars are `<div>`s that `t5.js` adds on click. The arrival veil is a
+  pseudo-element (`html::before`), so it exists from the first paint. It exists only while `.t5-enter` is
+  on `<html>`. No script means no class, so nothing covers the page.
+- **Traps handled:** `pageshow` removes the veil and bars when Back restores the page from memory. A 4s safety
+  net uncovers the page if navigation never happens. The arrival class is removed after 1s, but the veil is
+  already at opacity 0 by `animation-fill-mode: both`.
+- **Cost:** every navigation waits 1.15s (250ms fade + 900ms bars) before the next page even starts loading
+  (the next page is prefetched at click to claw some of that back, in Chrome). About 1.35s of motion per click
+  in total. Back/Forward are plain instant changes, as in T3. 1.4 KB gzip of JavaScript, comments included.
+- **Reduced motion:** no veil, no bars, instant navigation. **Firefox:** works (no View Transitions needed).
+- Checked in localhost Chrome (2026-11-29), behaviour only: fade timing, bar sizes and positions at seven
+  points, no gaps between bars, navigation at ~1.15s, arrival fade-in from `#12141F`, Back-restore simulation
+  (veil and bars cleared). Not yet seen on a phone.
+- Timing lives in both `t5.css` and `t5.js` (`VEIL_MS`, `BARS_MS`). Keep them in step.
 
 **T3's trap, and the trap test.** Browsers keep recently left pages frozen in memory (the back/forward
 cache) and restore them exactly as left. For T3 that means faded to opacity 0. `t3.js` clears that on
@@ -379,7 +393,7 @@ build, desktop with throttling), or **localhost** (not a measurement).
 | parallax/gsap.html | 45.5 KB | 0.9 KB | 46.4 KB | library over 45 KB target (under 60 KB fail) |
 | transitions/t1, t2, t4 (all pages) | 0 | 0 | 0 | ok |
 | transitions/t3 (all pages) | 0 | 0.7 KB | 0.7 KB | ok |
-| transitions/t5 (all pages) | 0 | 1.3 KB | 1.3 KB | ok |
+| transitions/t5 (all pages) | 0 | 1.4 KB | 1.4 KB | ok |
 | transitions/trap/a, b | 0 | 1.8 KB | 1.8 KB | ok (T3 + fade-in B) |
 
 All totals are far below the 100 KB page budget. Vendored library versions and licences are in `site/vendor/README.md`.
@@ -401,6 +415,54 @@ motion is ruled out. In localhost Chrome both CSS demos do animate. Working theo
 scene takes about 1,900px of scrolling to cross, against about 1,340px on a phone. A mouse wheel also moves
 in roughly 100px jumps, so a background drifting about 7px per click reads as part of the jump. The Loud
 settings and the status pill were added to settle this. Next: re-review with both.
+
+### Visual review, round 2 (designer, 2026-11-29; impressions, not measurements)
+
+Re-review of the five "no effect on desktop" demos with the Loud settings and the status pill. All of it
+was in Chrome on Windows desktop. iOS recheck is next.
+
+**General:**
+- **The status pill was green on every page.** All the effects were running; the round 1 "no effect" was
+  subtlety, not a bug.
+- **Intensity:** Whisper (32px) and Quiet (64px) are too subtle. Keep only Noticeable (128px) and Loud (400px).
+- **Input matters.** The mouse wheel feels clunky. The scrollbar and the trackpad feel smoother. This is
+  consistent with the round 1 theory that the wheel's ~100px jumps break up scroll-linked motion.
+
+**Per demo:**
+
+| Demo | Verdict |
+|---|---|
+| Fade-in A · CSS scroll-driven | At Loud (120px), the rise is very subtle with the mouse wheel and more apparent with the scrollbar. |
+| Parallax A · CSS scroll-driven | Clunky. **Drop as an option.** |
+| Parallax B · Hand-written rAF | Okay. Not smooth with the mouse wheel; better with the scrollbar. |
+| Parallax C · Motion | Good. |
+| Parallax D · GSAP + ScrollTrigger | Good. |
+
+Worth noting for the decision: in the round 1 checks, C ran on the same native scroll timeline as A, so
+C feeling good while A feels clunky is unexpected. The iOS recheck should show whether that difference holds.
+
+### Hidden after review round 2 (2026-11-29)
+
+Everything that failed review or was too subtle is hidden from the index and from the other demos'
+navigation. The files are untouched and still load at their URLs. The index lists them under a collapsed
+"Hidden after review" section. Nothing was deleted.
+
+| What | Why | Where it was hidden |
+|---|---|---|
+| Parallax intensities Whisper (32px) and Quiet (64px) | Too subtle (round 2) | Picker and comparison grid on every parallax page; removed from `parallax.css`. The default is now Noticeable. |
+| Parallax A · CSS scroll-driven | Clunky (round 2) | Index; the row in every parallax page's comparison grid |
+| Fade-in A · CSS scroll-driven | Too subtle: the rise barely showed on a mouse wheel, even at Loud (round 2) | Index; the "Compare with A" links on fade-in B |
+| Fade-in rise option "Fade only" | Appeared to do nothing (round 1) | Rise picker on fade-in B. The A page still has it. |
+| T1 · Crossfade | Too subtle and too quick (round 1) | Index; the option bar on the T2, T3 and T5 pages |
+| T4 · Slide-over | Worked, but the designer disliked it (round 1) | Index; the option bar on the T2, T3 and T5 pages |
+
+**Added:** a parallax intensity between Noticeable and Loud, **Strong · 224px** (`#strong`).
+
+**Still shown for the iOS recheck:** fade-in B (16px, 32px, Loud rise; all three durations), parallax B, C
+and D (Noticeable, Strong, Loud), T2, T3, T5 and the trap test.
+
+To bring something back, restore its link in `site/index.html` and in the pages listed above. The two
+parallax intensities also need their `--i-*` value and `:target` rule restored in `parallax.css`.
 
 ### Frame rate, long tasks, CLS
 
