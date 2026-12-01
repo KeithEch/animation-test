@@ -23,9 +23,9 @@
       <p class="lede">Open a project, then use the browser's Back button (or swipe back on a phone). Watch both directions.</p>
       <div class="demo-notes">
         <dl>
-          <dt>Effect</dt><dd>On click, the page fades to dark (250ms). Four thin bars (red, orange, yellow, sky blue) rise from below the screen as one stack and grow as they go, red the most, until they leave through the top (900ms). Then the new page quickly fades in from dark (200ms).</dd>
+          <dt>Effect</dt><dd>On click, the page fades to dark (400ms). Halfway through that fade, four thin bars (red, orange, yellow, sky blue) rise from below the screen as one stack and grow as they go, red the most, until they leave through the top (1000ms). Then the new page fades in from dark (600ms).</dd>
           <dt>Approach</dt><dd>A small script darkens the page and runs the bars, then navigates; the fade-in on the new page is a CSS animation that starts by itself. Transform and opacity only.</dd>
-          <dt>Feel</dt><dd>Bold and branded. Every navigation waits about 1.15 seconds before the next page appears, plus loading time. The next page is fetched while the bars run.</dd>
+          <dt>Feel</dt><dd>Bold and branded. Every navigation waits about 1.2 seconds before the next page appears, plus loading time. The next page is fetched while the bars run.</dd>
           <dt>Reduced motion</dt><dd>No bars: plain, instant navigation.</dd>
           <dt>Works in</dt><dd>Every browser, including Firefox.</dd>
           <dt>Back button</dt><dd>A plain, instant change (no bars). The page you return to must be fully visible, never left covered.</dd>

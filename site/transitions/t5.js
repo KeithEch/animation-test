@@ -11,7 +11,7 @@
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const VEIL_MS = 250, BARS_MS = 900; // as in t5.css
+  const DELAY_MS = 200, BARS_MS = 1000; // as in t5.css: bars start 200ms into the 400ms fade
   let layer = null;
 
   const uncover = () => { root.classList.remove('t5-leave'); layer?.forEach((el) => el.remove()); layer = null; };
@@ -49,7 +49,7 @@
     setTimeout(() => {
       try { sessionStorage.setItem('t5-covered', String(Date.now())); } catch {}
       location.href = url.href;
-    }, VEIL_MS + BARS_MS);
+    }, DELAY_MS + BARS_MS);
     setTimeout(uncover, 4000);
   });
 })();

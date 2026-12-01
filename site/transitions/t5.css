@@ -2,30 +2,35 @@
   T5 · COLOR BARS. Small script + CSS. Works in every browser.
 
   Leaving (old page). t5.js adds .t5-leave on link click and inserts the veil and bars:
-    1. Veil: the whole screen fades to #12141F (250ms).
-    2. Bars: four full-width bars, 8px each, stacked red, orange, medium yellow, sky blue
-       (top to bottom), start just below the screen and rise up it as one unit (ease-in, 900ms).
-       While rising they grow: red +640px, orange +320px, yellow +160px, sky blue +80px.
+    1. Veil: the whole screen fades to #12141F (ease-in, 400ms).
+    2. Bars: 200ms after the veil starts (while it is still fading), four full-width bars, 8px each, stacked red, orange,
+       yellow, sky blue (top to bottom), start just below the screen and rise up it as one unit
+       (ease-in, 1000ms). While rising they grow (ease-out, same 1000ms):
+       red 8 → 88px, orange 8 → 72px, yellow 8 → 56px, sky blue 8 → 32px.
     3. Once the bars have left through the top, only the dark veil is showing. The browser navigates.
   Arriving (new page). A two-line script in <head> adds .t5-enter before first paint, but only if
     the previous page set a "just covered" flag in the last few seconds. The new page therefore
-    first paints dark, matching the old page's last frame, then quickly fades in (200ms).
+    first paints dark, matching the old page's last frame, then fades in (ease-out, 600ms).
 
-  Transform and opacity only. Each bar is drawn at its final height and scaled down (scaleY), with
-  its offset in the stack moving in step. Every bar uses the same duration and easing, so the
-  bars stay touching at every frame: no gaps open between them while they grow.
+  Rise and growth are two animations with different easings, so they sit on two elements:
+    - .t5-bars (the stack) moves up the screen: the rise, ease-in.
+    - each bar inside it is drawn at its final height and scaled down (scaleY), with its offset
+      in the stack moving in step: the growth, ease-out.
+  All four bars share the growth's duration and easing, so they stay touching at every frame:
+  no gaps open between them while they grow. Transform and opacity only.
 
   The arrival veil is a pseudo-element (html::before), so it exists from the very first paint.
   It only exists while .t5-enter is on <html>; with no script, no class, so nothing covers the page.
   Reduced motion: no veil, no bars, plain instant navigation.
 
-  Timing lives here AND in t5.js (VEIL_MS, BARS_MS). Keep them in step if you change it.
+  Timing lives here AND in t5.js (DELAY_MS, BARS_MS). Keep them in step if you change it.
 */
 :root {
   --t5-dark: #12141f;
-  --t5-veil: 250ms;
-  --t5-bars: 900ms;
-  --t5-in: 200ms;
+  --t5-veil: 400ms;  /* fade to dark */
+  --t5-delay: 200ms; /* bars start this long after the veil starts (while it is still fading) */
+  --t5-bars: 1000ms; /* rise and growth */
+  --t5-in: 600ms;    /* arrival fade-in */
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -33,22 +38,28 @@
   .t5-veil, .t5-bars { position: fixed; z-index: 2147483000; pointer-events: none; }
   .t5-veil {
     inset: 0; background: var(--t5-dark);
-    animation: t5-fade-in var(--t5-veil) ease both;
+    animation: t5-fade-in var(--t5-veil) ease-in both;
   }
-  .t5-bars { top: 0; left: 0; right: 0; height: 0; z-index: 2147483001; }
+  /* The stack: rises as one unit. */
+  .t5-bars {
+    top: 0; left: 0; right: 0; height: 0; z-index: 2147483001;
+    will-change: transform;
+    animation: t5-rise var(--t5-bars) ease-in var(--t5-delay) both;
+  }
+  /* Each bar: grows within the stack. */
   .t5-bars i {
     position: absolute; top: 0; left: 0; right: 0;
     height: var(--h);              /* final height; scaled down to 8px at the start */
     transform-origin: 50% 0;
     will-change: transform;
-    animation: t5-rise var(--t5-bars) ease-in var(--t5-veil) both;
+    animation: t5-grow var(--t5-bars) ease-out var(--t5-delay) both;
   }
-  /* --h: final height (8 + growth). --o0 / --o1: offset from the top of the stack, start / end.
-     Final stack height: 648 + 328 + 168 + 88 = 1232px. */
-  .t5-bars i:nth-child(1) { --h: 648px; --o0: 0px;  --o1: 0px;    --s0: calc(8 / 648); background: #e5352b; } /* red */
-  .t5-bars i:nth-child(2) { --h: 328px; --o0: 8px;  --o1: 648px;  --s0: calc(8 / 328); background: #f2862a; } /* orange */
-  .t5-bars i:nth-child(3) { --h: 168px; --o0: 16px; --o1: 976px;  --s0: calc(8 / 168); background: #f6c630; } /* medium yellow */
-  .t5-bars i:nth-child(4) { --h: 88px;  --o0: 24px; --o1: 1144px; --s0: calc(8 / 88);  background: #57b7ee; } /* sky blue */
+  /* --h: final height. --o0 / --o1: offset from the top of the stack, start / end.
+     Final stack height: 88 + 72 + 56 + 32 = 248px (used in t5-rise). */
+  .t5-bars i:nth-child(1) { --h: 88px; --o0: 0px;  --o1: 0px;   --s0: calc(8 / 88); background: #e01b1b; } /* red */
+  .t5-bars i:nth-child(2) { --h: 72px; --o0: 8px;  --o1: 88px;  --s0: calc(8 / 72); background: #ff771a; } /* orange */
+  .t5-bars i:nth-child(3) { --h: 56px; --o0: 16px; --o1: 160px; --s0: calc(8 / 56); background: #feaf14; } /* yellow */
+  .t5-bars i:nth-child(4) { --h: 32px; --o0: 24px; --o1: 216px; --s0: calc(8 / 32); background: #6c89c7; } /* sky blue */
 
   /* ---- Arriving ---- */
   .t5-enter::before {
@@ -60,8 +71,13 @@
 
 @keyframes t5-fade-in  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes t5-fade-out { from { opacity: 1; } to { opacity: 0; } }
-/* From: the 32px stack sits just below the screen. To: the whole 1232px stack is just above it. */
+/* The stack's top edge. From: at the bottom of the screen (the 32px stack sits just below it).
+   To: 248px above the top, so the whole grown stack is just off screen. */
 @keyframes t5-rise {
-  from { transform: translateY(calc(100vh + var(--o0))) scaleY(var(--s0)); }
-  to   { transform: translateY(calc(-1232px + var(--o1))) scaleY(1); }
+  from { transform: translateY(100vh); }
+  to   { transform: translateY(-248px); }
+}
+@keyframes t5-grow {
+  from { transform: translateY(var(--o0)) scaleY(var(--s0)); }
+  to   { transform: translateY(var(--o1)) scaleY(1); }
 }

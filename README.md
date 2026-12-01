@@ -315,14 +315,18 @@ Notes:
 - **T4's direction doesn't reverse on Back.** Reversing needs a few lines of script (a `pagereveal`
   handler setting a view-transition type). Left out to keep it CSS-only.
 
-**T5 · Color bars** (added 2026-11-15 at the designer's request, revised 2026-11-29; `t5.css`, `t5.js`, inline `<head>` script)
-- **What you see** (revision 2, designer's spec):
-  1. On click, the whole screen fades to `#12141F` (250ms).
-  2. Four full-width bars, 8px high each, stacked red, orange, medium yellow, sky blue (top to bottom), start
-     just below the screen. They rise up the screen as one stack, with `ease-in` easing (900ms). As they rise they
-     grow: red +640px (to 648), orange +320px (to 328), yellow +160px (to 168), sky blue +80px (to 88).
+**T5 · Color bars** (added 2026-11-15 at the designer's request, revised 2026-11-29 and 2026-12-01; `t5.css`, `t5.js`, inline `<head>` script)
+- **What you see** (revision 3, designer's spec):
+  1. On click, the whole screen fades to `#12141F` (400ms, ease-in).
+  2. 200ms after that fade starts (so halfway through it), four full-width bars, 8px high each, stacked red `#E01B1B`, orange `#FF771A`,
+     yellow `#FEAF14`, sky blue `#6C89C7` (top to bottom), start just below the screen. They rise up the screen as
+     one stack, with `ease-in` easing (1000ms). As they rise they grow, with `ease-out` easing over the same
+     1000ms: red 8 → 88px, orange 8 → 72px, yellow 8 → 56px, sky blue 8 → 32px.
   3. Once the whole stack has left through the top, the browser navigates. The new page first paints dark
-     and quickly fades in (200ms, ease-out).
+     and fades in (600ms, ease-out).
+- **Revision 2** (2026-11-29, replaced): fade to dark 250ms; bars started as soon as it finished, rose and grew
+  together with one `ease-in` (900ms) to 648 / 328 / 168 / 88px, in `#E5352B`, `#F2862A`, `#F6C630`, `#57B7EE`;
+  arrival fade-in 200ms.
 - **Revision 1** (2026-11-15, replaced): four quarter-screen bars rose with a 40ms stagger to form a solid cover,
   then swept off the new page. Spelled "Colour bars" then.
 - **How it stays seamless:** just before navigating, the old page sets a timestamp in `sessionStorage`. A
@@ -331,22 +335,27 @@ Notes:
   and the new one's first paint is the same dark, so there's no flash.
 - **How the bars grow without animating height:** each bar is drawn at its final height and starts scaled down
   to 8px (`scaleY`). Its offset in the stack moves in step. All four use the same duration and easing, so
-  size and offset change in proportion and the bars touch at every frame. Checked: no gaps at any sample point.
-  Transform and opacity only.
+  size and offset change in proportion and the bars touch at every frame. Rise and growth have different
+  easings, so they are split across two elements: the stack (`.t5-bars`) carries the rise, each bar inside it
+  carries its growth. Transform and opacity only.
 - **Elements:** the leaving veil and bars are `<div>`s that `t5.js` adds on click. The arrival veil is a
   pseudo-element (`html::before`), so it exists from the first paint. It exists only while `.t5-enter` is
   on `<html>`. No script means no class, so nothing covers the page.
 - **Traps handled:** `pageshow` removes the veil and bars when Back restores the page from memory. A 4s safety
   net uncovers the page if navigation never happens. The arrival class is removed after 1s, but the veil is
   already at opacity 0 by `animation-fill-mode: both`.
-- **Cost:** every navigation waits 1.15s (250ms fade + 900ms bars) before the next page even starts loading
-  (the next page is prefetched at click to claw some of that back, in Chrome). About 1.35s of motion per click
+- **Cost:** every navigation waits 1.2s (bars start 200ms after the click, then run 1000ms) before the next page
+  even starts loading (the next page is prefetched at click to claw some of that back, in Chrome). About 1.8s of motion per click
   in total. Back/Forward are plain instant changes, as in T3. 1.4 KB gzip of JavaScript, comments included.
 - **Reduced motion:** no veil, no bars, instant navigation. **Firefox:** works (no View Transitions needed).
 - Checked in localhost Chrome (2026-11-29), behaviour only: fade timing, bar sizes and positions at seven
   points, no gaps between bars, navigation at ~1.15s, arrival fade-in from `#12141F`, Back-restore simulation
   (veil and bars cleared). Not yet seen on a phone.
-- Timing lives in both `t5.css` and `t5.js` (`VEIL_MS`, `BARS_MS`). Keep them in step.
+- Revision 3 checked in localhost Chrome (2026-12-01), behaviour only: colours, fade and bar timings and easings,
+  bar sizes and positions at eight points, no gaps between bars, navigation at 1.2s, arrival fade-in (600ms,
+  ease-out). Not yet seen on a phone.
+- Timing lives in both `t5.css` and `t5.js` (`DELAY_MS`, `BARS_MS`). Keep them in step. The arrival
+  class is removed after 1s, so keep the arrival fade-in (`--t5-in`) under that.
 
 **T3's trap, and the trap test.** Browsers keep recently left pages frozen in memory (the back/forward
 cache) and restore them exactly as left. For T3 that means faded to opacity 0. `t3.js` clears that on
@@ -397,6 +406,11 @@ build, desktop with throttling), or **localhost** (not a measurement).
 | transitions/trap/a, b | 0 | 1.8 KB | 1.8 KB | ok (T3 + fade-in B) |
 
 All totals are far below the 100 KB page budget. Vendored library versions and licences are in `site/vendor/README.md`.
+
+> **Browser used for all visual reviews (rounds 1–3): Chrome only, on desktop and on the iPhone.** No
+> review so far was done in Safari. Chrome on iOS uses Safari's engine (WebKit), but it is a different app
+> from Safari. Its Back/swipe behaviour and support for page transitions can differ, so iPhone Safari is
+> still untested. Recorded 2026-11-30.
 
 ### Visual review, round 1 (designer, 2026-11-15; impressions, not measurements)
 
@@ -466,7 +480,7 @@ parallax intensities also need their `--i-*` value and `:target` rule restored i
 
 ### Visual review, round 3: iPhone (designer, 2026-11-30; impressions, not measurements)
 
-Recheck of everything still shown after round 2, on the deployed build on the iPhone 14.
+Recheck of everything still shown after round 2, on the deployed build, in Chrome on the iPhone 14 (not Safari).
 
 | Demo | Verdict | Favourite setting |
 |---|---|---|
