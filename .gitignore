@@ -2,3 +2,6 @@ node_modules/
 .netlify/
 .DS_Store
 Thumbs.db
+
+# Personal Claude Code settings: local only
+.claude/settings.local.json
