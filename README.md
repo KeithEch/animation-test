@@ -7,6 +7,7 @@ This repository is reference material. This README explains what each one is, wh
 measured.
 
 - **Live site:** https://animation75.netlify.app/ (auto-deploys from `main`)
+- **Interim MVP handoff (2026-12-07):** [ANIMATION-HANDOFF-v1.md](ANIMATION-HANDOFF-v1.md): the current leading picks, for placeholders only.
 - **Status:** phase 4 (all demos built; not yet measured on a phone). After two review rounds, the options that
   failed or were too subtle are hidden; see [Hidden after review round 2](#hidden-after-review-round-2-2026-11-29).
   Next: iOS recheck. See [Progress](#progress).
@@ -513,6 +514,8 @@ _Not measured yet. This is phase 5: deployed build on the iPhone 14, plus emulat
 - [x] Phase 2: fade-in demos
 - [x] Phase 3: parallax demos
 - [x] Phase 4: page transitions
+- [x] Interim handoff for the MVP: [ANIMATION-HANDOFF-v1.md](ANIMATION-HANDOFF-v1.md) (2026-12-07; testing continues)
+- [ ] Combined test: fade-in B together with parallax C (never tested together)
 - [ ] Phase 5: measurement pass on the deployed build
 - [ ] Phase 6: choice and handoff summary
 
